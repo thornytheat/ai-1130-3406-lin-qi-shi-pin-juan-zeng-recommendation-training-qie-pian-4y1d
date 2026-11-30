@@ -1,0 +1,55 @@
+{
+  "watermark": 21,
+  "window": 4,
+  "split_day": 12,
+  "exposures": [
+    {
+      "id": "S1",
+      "lot": "P-7",
+      "day": 5,
+      "center": "East"
+    },
+    {
+      "id": "S2",
+      "lot": "P-7",
+      "day": 13,
+      "center": "East"
+    },
+    {
+      "id": "S3",
+      "lot": "P-9",
+      "day": 16,
+      "center": "North"
+    }
+  ],
+  "snapshots": [
+    {
+      "lot": "P-7",
+      "effective": 4,
+      "known": 4,
+      "units": 20
+    },
+    {
+      "lot": "P-7",
+      "effective": 5,
+      "known": 8,
+      "units": 2
+    },
+    {
+      "lot": "P-9",
+      "effective": 16,
+      "known": 16,
+      "units": 3
+    }
+  ],
+  "pickups": [
+    {
+      "exposure": "S1",
+      "day": 9
+    },
+    {
+      "exposure": "S2",
+      "day": 18
+    }
+  ]
+}
