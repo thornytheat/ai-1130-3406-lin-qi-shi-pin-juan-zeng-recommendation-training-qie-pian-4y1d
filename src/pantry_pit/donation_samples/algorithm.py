@@ -3,6 +3,13 @@ from hashlib import sha256
 import json
 
 
+def snapshot_checksum(train_rows, eval_rows) -> str | None:
+    if not (train_rows and eval_rows):
+        return None
+    snapshot = {"training": train_rows, "validation": eval_rows}
+    return sha256(json.dumps(snapshot, sort_keys=True).encode()).hexdigest()
+
+
 def calculate(request: DonationSamples) -> dict:
     train_rows = request.train_rows
     eval_rows = request.eval_rows
@@ -16,11 +23,7 @@ def calculate(request: DonationSamples) -> dict:
     ]
     quarantine += [{"id": row["id"], "reason": "unmatured-label"} for row in unmatured]
     snapshot = {"training": train_rows, "validation": eval_rows}
-    checksum = (
-        sha256(json.dumps(snapshot, sort_keys=True).encode()).hexdigest()
-        if authorized
-        else None
-    )
+    checksum = snapshot_checksum(train_rows, eval_rows)
     return {
         "decision": "sign-snapshot" if authorized else "hold-snapshot",
         "reason": "train-and-validation-present" if authorized else "partition-empty",

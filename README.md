@@ -23,4 +23,6 @@ CLI 的 `--input` 支持 JSON 文件与标准输入 `-`。`--stop-at` 可以在�
 
 运行 `compare <原单据路径> <修订单据路径>` 可以得到变更阶段和业务交接动作。HTTP 可将两份单据作为 `original` 和 `amendment` 提交给 `/api/compare`。
 
+`compare` 的结果附带 `takeover` 消费接管单，按曝光 id 写清撤回（withdrawn）、沿用（retained）、新版接替（replaced），并裁决 `local-takeover`（差异只在训练侧，允许只补差异）或 `full-version-switch`（触及验证侧，整版换版）；修订版无法签发时为 `blocked-keep-active`，保留旧版。跨观察窗的晚到补录只进 `rejected_late_pickups`，不改变已签标签。运行 `takeover <原单据路径> <修订单据>` 可直接出单并用单子重算读取最终有效快照。
+
 [业务规格](docs/SPEC.md)

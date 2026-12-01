@@ -6,6 +6,7 @@ import sys
 from .comparison import compare
 from .documents import SCENARIOS, read_file, read_scenario, read_stream
 from .receipt import verify
+from .takeover import build_takeover_order, read_effective_snapshot
 from .workflow import STAGES, WorkflowError, probe, run
 
 
@@ -38,6 +39,11 @@ def parser():
     amend = sub.add_parser("compare")
     amend.add_argument("original", type=Path)
     amend.add_argument("amendment", type=Path)
+    takeover = sub.add_parser(
+        "takeover", help="从修订对比入口生成消费接管单并读取最终有效快照"
+    )
+    takeover.add_argument("original", type=Path)
+    takeover.add_argument("amendment", type=Path)
     return cli
 
 
@@ -53,6 +59,14 @@ def main(argv=None):
                 )
             case "compare":
                 result = compare(read_file(task.original), read_file(task.amendment))
+            case "takeover":
+                order = build_takeover_order(
+                    read_file(task.original), read_file(task.amendment)
+                )
+                result = {
+                    "takeover_order": order,
+                    "effective_snapshot": read_effective_snapshot(order),
+                }
             case "verify":
                 result = verify(
                     read_file(task.receipt),

@@ -1,3 +1,4 @@
+from .takeover import _order_from_receipts
 from .workflow import run
 
 
@@ -21,6 +22,7 @@ def compare(original: dict, amendment: dict) -> dict:
         first_changed_stage=entries[0]["stage"] if entries else None,
         decisions_differ=before["decision"] != after["decision"],
         action=business_action(before, after),
+        takeover=_order_from_receipts(original, amendment, baseline, revised),
     )
 
 

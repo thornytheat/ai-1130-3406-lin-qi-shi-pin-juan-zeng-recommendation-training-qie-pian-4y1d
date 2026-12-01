@@ -47,3 +47,25 @@
 输入字段 `train_rows`、`eval_rows`、`embargo_rows`、`missing_snapshot`、`unmatured`。
   
 对账字段 `decision`、`handoff.training_count`、`handoff.validation_count`。
+
+## 修订对比与消费接管单
+
+`compare`（HTTP `/api/compare`，CLI `compare`）在双跑结果之外附带 `takeover` 消费接管单；CLI `takeover <原单据> <修订单据>` 出单并直接读取最终有效快照。
+
+接管单按曝光 `id` 对已签发快照做行级交接，写清三类动作：
+
+- `withdrawn` 撤回：旧版有、新版无（含进入冷却隔离 `moved_to=embargo` 的行），`after=null`；
+- `retained` 沿用：分区与字段均未变化；
+- `replaced` 新版接替：字段变化、分区迁移（`partition_change.from/to`）或新版引入（`before=null`）。
+
+裁决模式 `mode`：
+
+- `blocked-keep-active`：修订版未签发（hold-snapshot），换版失败，保留旧版，一行不撤；
+- `register-version`：旧版未签发而修订版签发，首次登记，无撤回；
+- `retain-version`：两版校验和一致，沿用旧版；
+- `local-takeover`：差异只落在训练侧，`diff_patch_allowed=true`，可只补差异、少撤样本；
+- `full-version-switch`：差异触及验证侧，`diff_patch_allowed=false`，禁止只补差异以免两版同时有效，须整版换版。
+
+修订后补录、晚到且跨过观察窗（领取日严格晚于曝光日 + window）的领取只进入 `rejected_late_pickups`，窗口末日仍可领取；超窗事件不参与标签编码，因此不可能由它把已签的零标签翻成正例。若同一曝光还因窗内补录发生 0→1，`late_pickup_positive_flips` 会列出这种伴随情形供复核，`signed_label_flipped_to_positive` 给出汇总标志。`takeover_id` 由两份源单据摘要派生，同一修订重跑不新增接管记录。
+
+`read_effective_snapshot` 仅凭接管单（沿用行 + 接替行的 `after`，排除撤回行）重算快照，其校验和必须等于单子声明的 `effective_checksum`（`checksum_matches_order`）。
